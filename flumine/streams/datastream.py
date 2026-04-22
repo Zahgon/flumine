@@ -20,20 +20,12 @@ helps reduce CPU.
 
 class FlumineListener(StreamListener):
     def _add_stream(self, unique_id: int, operation: str) -> BFBaseStream:
-        if operation == "marketSubscription":
-            return FlumineMarketStream(self, unique_id)
-        elif operation == "orderSubscription":
-            return FlumineOrderStream(self, unique_id)
-        elif operation == "raceSubscription":
-            return FlumineRaceStream(self, unique_id)
-        elif operation == "cricketSubscription":
-            return FlumineCricketStream(self, unique_id)
+        pass
 
 
 class FlumineStream(BFBaseStream):
     def on_process(self, caches: list, publish_time: Optional[int] = None) -> None:
-        output = RawDataEvent(caches)
-        self.output_queue.put(output)
+        pass
 
     def __str__(self):
         return "FlumineStream"
@@ -46,97 +38,28 @@ class FlumineMarketStream(FlumineStream):
     _lookup = "mc"
 
     def _process(self, data: list, publish_time: int) -> bool:
-        for market_book in data:
-            market_id = market_book.get("id")
-            if (
-                "marketDefinition" in market_book
-                and market_book["marketDefinition"]["status"] == "CLOSED"
-            ):
-                if market_id in self._caches:
-                    # removes closed market from cache
-                    del self._caches[market_id]
-                    logger.info(
-                        "[MarketStream: %s] %s removed, %s markets in cache",
-                        self.unique_id,
-                        market_id,
-                        len(self._caches),
-                    )
-            elif market_id not in self._caches:
-                # adds empty object to cache to track live market count
-                self._caches[market_id] = object()
-                logger.info(
-                    "[MarketStream: %s] %s added, %s markets in cache",
-                    self.unique_id,
-                    market_id,
-                    len(self._caches),
-                )
-            self._updates_processed += 1
-
-        self.on_process([self.unique_id, self._clk, publish_time, data])
-        return False
+        pass
 
 
 class FlumineOrderStream(FlumineStream):
     _lookup = "oc"
 
     def _process(self, data: list, publish_time: int) -> bool:
-        for update in data:
-            market_id = update["id"]
-            if market_id not in self._caches:
-                # adds empty object to cache to track live market count
-                self._caches[market_id] = object()
-                logger.info(
-                    "[OrderStream: %s] %s added, %s markets in cache",
-                    self.unique_id,
-                    market_id,
-                    len(self._caches),
-                )
-            self._updates_processed += 1
-
-        self.on_process([self.unique_id, self._clk, publish_time, data])
-        return False
+        pass
 
 
 class FlumineRaceStream(FlumineStream):
     _lookup = "rc"
 
     def _process(self, data: list, publish_time: int) -> bool:
-        for update in data:
-            market_id = update["mid"]
-            if market_id not in self._caches:
-                # adds empty object to cache to track live market count
-                self._caches[market_id] = object()
-                logger.info(
-                    "[RaceStream: %s] %s added, %s markets in cache",
-                    self.unique_id,
-                    market_id,
-                    len(self._caches),
-                )
-            self._updates_processed += 1
-
-        self.on_process([self.unique_id, self._clk, publish_time, data])
-        return False
+        pass
 
 
 class FlumineCricketStream(FlumineStream):
     _lookup = "cc"
 
     def _process(self, data: list, publish_time: int) -> bool:
-        for update in data:
-            market_id = update["marketId"]
-            if market_id not in self._caches:
-                # adds empty object to cache to track live market count
-                self._caches[market_id] = object()
-                logger.info(
-                    "[CricketStream: %s] %s added, %s markets in cache",
-                    self.unique_id,
-                    market_id,
-                    len(self._caches),
-                )
-            self._updates_processed += 1
-
-        self.on_process([self.unique_id, self._clk, publish_time, data])
-        return False
+        pass
 
 
 class DataStream(BaseStream):

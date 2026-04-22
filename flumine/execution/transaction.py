@@ -66,40 +66,7 @@ class Transaction:
         execute: bool = True,
         force: bool = False,
     ) -> bool:
-        order.update_client(self._client)
-        if (
-            execute
-            and not force
-            and self._validate_controls(order, OrderPackageType.PLACE) is False
-        ):
-            return False
-        # place
-        order.place(
-            self.market.market_book.publish_time,
-            market_version,
-            self._async_place_orders,
-        )
-        if self.market.blotter.has_trade(order.trade):
-            new_trade = False
-        else:
-            new_trade = True
-        if order.id not in self.market.blotter:
-            self.market.blotter[order.id] = order
-            # update market_notes
-            market_notes = get_market_notes(self.market, order.selection_id)
-            order.market_notes = market_notes
-            if order.trade.market_notes is None:
-                order.trade.market_notes = market_notes
-        else:
-            raise OrderError("Order %s has already been placed" % order.id)
-        if new_trade:
-            self.market.flumine.log_control(events.TradeEvent(order.trade))
-        if execute:  # handles replaceOrder
-            runner_context = order.trade.strategy.get_runner_context(*order.lookup)
-            runner_context.place(order.trade.id)
-            self._pending_place.append((order, market_version))
-            self._pending_orders = True
-        return True
+        pass
 
     def cancel_order(
         self, order, size_reduction: float = None, force: bool = False
@@ -136,35 +103,7 @@ class Transaction:
         set_to_be_sp_if_unmatched: bool = None,
         force: bool = False,
     ) -> bool:
-        if order.client != self._client:
-            raise OrderError(
-                "update_order: Order client '{0}' does not match transaction client '{1}'".format(
-                    order.client, self._client
-                )
-            )
-        if (
-            not force
-            and self._validate_controls(order, OrderPackageType.UPDATE) is False
-        ):
-            return False
-        # update
-        if order.VENUE in [VenueType.BETFAIR, VenueType.SIMULATED]:
-            order.update(new_persistence_type)
-        elif order.VENUE == VenueType.BETDAQ:
-            order.update(
-                size_delta,
-                new_price,
-                expected_selection_reset_count,
-                expected_withdrawal_sequence_number,
-                cancel_on_in_running,
-                cancel_if_selection_reset,
-                set_to_be_sp_if_unmatched,
-            )
-        else:
-            raise OrderError(f"update_order: Unknown venue '{order.VENUE}'")
-        self._pending_update.append((order, None))
-        self._pending_orders = True
-        return True
+        pass
 
     def replace_order(
         self, order, new_price: float, market_version: int = None, force: bool = False
@@ -189,43 +128,7 @@ class Transaction:
         return True
 
     def execute(self) -> int:
-        packages = []
-        if self._pending_place:
-            packages += self._create_order_package(
-                self._pending_place,
-                OrderPackageType.PLACE,
-                async_=self._async_place_orders,
-            )
-        if self._pending_cancel:
-            packages += self._create_order_package(
-                self._pending_cancel,
-                OrderPackageType.CANCEL,
-            )
-        if self._pending_update:
-            packages += self._create_order_package(
-                self._pending_update,
-                OrderPackageType.UPDATE,
-            )
-        if self._pending_replace:
-            packages += self._create_order_package(
-                self._pending_replace,
-                OrderPackageType.REPLACE,
-            )
-        if packages:
-            for package in packages:
-                self.market.flumine.process_order_package(package)
-            if logger.isEnabledFor(logging.INFO):
-                logger.info(
-                    "%s order packages executed in transaction" % len(packages),
-                    extra={
-                        "market_id": self.market.market_id,
-                        "order_packages": [o.info for o in packages],
-                        "transaction_id": self._id,
-                        "client_username": self._client.username,
-                    },
-                )
-            self._pending_orders = False
-        return len(packages)
+        pass
 
     def _validate_controls(self, order, package_type: OrderPackageType) -> bool:
         # return False on violation
@@ -244,33 +147,7 @@ class Transaction:
     def _create_order_package(
         self, orders: list, package_type: OrderPackageType, async_: bool = False
     ) -> list:
-        if self._client.VENUE == VenueType.BETDAQ:
-            package = BetdaqOrderPackage
-        else:
-            package = BetfairOrderPackage
-        # group orders by marketVersion
-        orders_grouped = defaultdict(list)
-        for o in orders:
-            orders_grouped[o[1]].append(o[0])
-        # create packages (chunked by limit)
-        limit = package.order_limit(package_type)
-        packages = []
-        for market_version, package_orders in orders_grouped.items():
-            for chunked_orders in chunks(package_orders, limit):
-                packages.append(
-                    package(
-                        client=self._client,
-                        market_id=self.market.market_id,
-                        orders=chunked_orders,
-                        package_type=package_type,
-                        bet_delay=self.market.market_book.bet_delay,
-                        market_version=market_version,
-                        customer_strategy_ref=self.customer_strategy_ref,
-                        async_=async_,
-                    )
-                )
-        orders.clear()
-        return packages
+        pass
 
     def __enter__(self):
         return self

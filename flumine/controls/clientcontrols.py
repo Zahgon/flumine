@@ -37,81 +37,29 @@ class MaxTransactionCount(BaseControl):
         self._lock = threading.Lock()
 
     def add_transaction(self, count: int, failed: bool = False) -> None:
-        with self._lock:
-            if failed:
-                self.failed_transaction_count += count
-                self.current_failed_transaction_count += count
-            else:
-                self.transaction_count += count
-                self.current_transaction_count += count
+        pass
 
     def _validate(self, order: BaseOrder, package_type: OrderPackageType) -> None:
-        self._check_hour()
-        if not self.safe:
-            self._on_error(
-                order,
-                "Max Transaction Count has been reached ({0}) for current hour".format(
-                    self.current_transaction_count_total
-                ),
-            )
+        pass
 
     def _check_hour(self) -> None:
-        now = datetime.datetime.now(datetime.timezone.utc)
-        next_hour = now + datetime.timedelta(hours=1)
-        if self._next_hour is None:
-            self._set_next_hour()
-        elif (
-            self._next_hour.date() != next_hour.date()
-            or self._next_hour.hour != next_hour.hour
-        ):
-            logger.info(
-                "Execution new hour",
-                extra={
-                    "current_transaction_count_total": self.current_transaction_count_total,
-                    "current_transaction_count": self.current_transaction_count,
-                    "current_failed_transaction_count": self.current_failed_transaction_count,
-                    "total_transaction_count": self.transaction_count,
-                    "total_failed_transaction_count": self.failed_transaction_count,
-                    "client": self.client.info,
-                },
-            )
-            self._set_next_hour()
+        pass
 
     def _set_next_hour(self) -> None:
-        now = datetime.datetime.now(datetime.timezone.utc)
-        self._next_hour = (now + datetime.timedelta(hours=1)).replace(
-            minute=0, second=0, microsecond=0
-        )
-        self.current_transaction_count = 0
-        self.current_failed_transaction_count = 0
+        pass
 
     @property
     def safe(self) -> bool:
-        if self.transaction_limit is None:
-            return True
-        elif self.current_transaction_count_total <= self.transaction_limit:
-            return True
-        else:
-            logger.error(
-                "Transaction limit reached",
-                extra={
-                    "current_transaction_count_total": self.current_transaction_count_total,
-                    "current_transaction_count": self.current_transaction_count,
-                    "current_failed_transaction_count": self.current_failed_transaction_count,
-                    "transaction_limit": self.transaction_limit,
-                    "client": self.client.info,
-                },
-            )
-            return False
+        pass
 
     @property
     def current_transaction_count_total(self) -> int:
-        return self.current_transaction_count + self.current_failed_transaction_count
+        pass
 
     @property
     def transaction_count_total(self) -> int:
-        return self.transaction_count + self.failed_transaction_count
+        pass
 
     @property
     def transaction_limit(self) -> Optional[int]:
-        return self.client.transaction_limit
+        pass

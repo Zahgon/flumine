@@ -86,30 +86,21 @@ class BaseClient:
                 self.execution = flumine.betdaq_execution
 
     def add_transaction(self, count: int, failed: bool = False) -> None:
-        for control in self.trading_controls:
-            if hasattr(control, "add_transaction"):
-                control.add_transaction(count, failed)
+        pass
 
     @property
     def username(self) -> str:
-        if self.betting_client:
-            return self.betting_client.username
-        else:
-            return self._username
+        pass
 
     @property
     def current_transaction_count_total(self) -> Optional[int]:
         # current hours total transaction count
-        for control in self.trading_controls:
-            if control.NAME == "MAX_TRANSACTION_COUNT":
-                return control.current_transaction_count_total
+        pass
 
     @property
     def transaction_count_total(self) -> Optional[int]:
         # total transaction count
-        for control in self.trading_controls:
-            if control.NAME == "MAX_TRANSACTION_COUNT":
-                return control.transaction_count_total
+        pass
 
     @property
     def min_bet_size(self) -> Optional[float]:

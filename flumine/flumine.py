@@ -66,51 +66,7 @@ class Flumine(BaseFlumine):
                 del event
 
     def _add_default_workers(self):
-        client_timeouts = [
-            client.betting_client.session_timeout
-            for client in self.clients
-            if hasattr(client.betting_client, "session_timeout")
-        ]
-        ka_interval = min((min(client_timeouts) / 2), 1200)
-        self.add_worker(
-            worker.BackgroundWorker(
-                self, function=worker.keep_alive, interval=ka_interval
-            )
-        )
-        self.add_worker(
-            worker.BackgroundWorker(
-                self,
-                function=worker.poll_market_catalogue,
-                interval=60,
-                start_delay=10,  # wait for streams to populate
-            )
-        )
-        if not all([client.market_recording_mode for client in self.clients]):
-            self.add_worker(
-                worker.BackgroundWorker(
-                    self,
-                    function=worker.poll_account_balance,
-                    interval=120,
-                    start_delay=10,  # wait for login
-                )
-            )
-            self.add_worker(
-                worker.BackgroundWorker(
-                    self,
-                    function=worker.poll_market_closure,
-                    interval=60,
-                    start_delay=10,  # wait for login
-                )
-            )
-        if any(isinstance(client, BetdaqClient) for client in self.clients):
-            self.add_worker(
-                worker.BackgroundWorker(
-                    self,
-                    function=worker.betdaq_settled_orders,
-                    interval=60,
-                    start_delay=10,  # wait for login
-                )
-            )
+        pass
 
     def __repr__(self) -> str:
         return "<Flumine>"

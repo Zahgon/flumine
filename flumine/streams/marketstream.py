@@ -51,18 +51,4 @@ class MarketStream(BaseStream):
 
     def handle_output(self) -> None:
         """Handles output from stream."""
-        while self.is_alive():
-            try:
-                market_books = self._output_queue.get(
-                    block=True, timeout=self.streaming_timeout
-                )
-            except queue.Empty:
-                market_ids = self.flumine.markets.open_market_ids
-                if market_ids:
-                    market_books = self._listener.snap(market_ids=market_ids)
-                else:
-                    continue
-            if market_books:
-                self.flumine.handler_queue.put(MarketBookEvent(market_books))
-
-        logger.info("Stopped output_thread (MarketStream %s)", self.stream_id)
+        pass

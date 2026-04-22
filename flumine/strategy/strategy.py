@@ -93,7 +93,7 @@ class BaseStrategy:
 
     def add(self, flumine) -> None:
         # called when strategy is added to framework
-        return
+        pass
 
     def start(self, flumine) -> None:
         # called when flumine starts but before streams start
@@ -102,33 +102,33 @@ class BaseStrategy:
 
     def process_new_market(self, market: Market, market_book: MarketBook) -> None:
         # called when a market is newly added to the framework
-        return
+        pass
 
     def process_market_catalogue(
         self, market: Market, market_catalogue: MarketCatalogue
     ) -> None:
         # Called when a market catalogue is added or updated
-        return
+        pass
 
     def check_market_book(self, market: Market, market_book: MarketBook) -> bool:
         # process_market_book only executed if this returns True
-        return False
+        pass
 
     def process_market_book(self, market: Market, market_book: MarketBook) -> None:
         # process marketBook; place/cancel/replace orders
-        return
+        pass
 
     def check_sports_data(
         self, market: Market, sports_data: Union[Race, CricketMatch]
     ) -> bool:
         # process_sports_data only executed if this returns True
-        return False
+        pass
 
     def process_sports_data(
         self, market: Market, sports_data: Union[Race, CricketMatch]
     ) -> None:
         # process sports data
-        return
+        pass
 
     def process_raw_data(self, clk: str, publish_time: int, datum: dict) -> None:
         return
@@ -155,61 +155,12 @@ class BaseStrategy:
 
     def validate_order(self, runner_context: RunnerContext, order) -> bool:
         # allow multiple orders per trade
-        if self.multi_order_trades:
-            if order.trade.id in runner_context.live_trades:
-                return True
-        # validate context
-        reset_elapsed_seconds = runner_context.reset_elapsed_seconds
-        if reset_elapsed_seconds and reset_elapsed_seconds < order.trade.reset_seconds:
-            order.violation_msg = (
-                "strategy.validate_order failed: reset_elapsed_seconds (%s) < reset_seconds (%s)"
-                % (
-                    reset_elapsed_seconds,
-                    order.trade.reset_seconds,
-                )
-            )
-            return False
-
-        placed_elapsed_seconds = runner_context.placed_elapsed_seconds
-        if (
-            placed_elapsed_seconds
-            and placed_elapsed_seconds < order.trade.place_reset_seconds
-        ):
-            order.violation_msg = (
-                "strategy.validate_order failed: placed_elapsed_seconds (%s) < place_reset_seconds (%s)"
-                % (
-                    placed_elapsed_seconds,
-                    order.trade.place_reset_seconds,
-                )
-            )
-            return False
-
-        if (
-            (runner_context.trade_count == self.max_trade_count)
-            and (order.trade.id not in runner_context.trades)
-        ) or (runner_context.trade_count > self.max_trade_count):
-            order.violation_msg = (
-                "strategy.validate_order failed: trade_count (%s) >= max_trade_count (%s)"
-                % (runner_context.trade_count, self.max_trade_count)
-            )
-            return False
-        elif (
-            (runner_context.live_trade_count == self.max_live_trade_count)
-            and (order.trade.id not in runner_context.live_trades)
-        ) or (runner_context.live_trade_count > self.max_live_trade_count):
-            order.violation_msg = (
-                "strategy.validate_order failed: live_trade_count (%s) >= max_live_trade_count (%s)"
-                % (runner_context.live_trade_count, self.max_live_trade_count)
-            )
-            return False
-
-        return True
+        pass
 
     def has_executable_orders(
         self, market_id: str, selection_id: int, handicap: float = 0
     ) -> bool:
-        runner_context = self.get_runner_context(market_id, selection_id, handicap)
-        return runner_context.executable_orders
+        pass
 
     def get_runner_context(
         self, market_id: str, selection_id: int, handicap: float = 0
@@ -236,10 +187,7 @@ class BaseStrategy:
 
     @property
     def stream_ids(self) -> Union[list, set]:
-        if self.historic_stream_ids:
-            return self.historic_stream_ids
-        else:
-            return [stream.stream_id for stream in self.streams]
+        pass
 
     @property
     def info(self) -> dict:
@@ -260,7 +208,7 @@ class BaseStrategy:
 
     @property
     def name(self) -> str:
-        return self._name or self.__class__.__name__
+        pass
 
     def __str__(self):
         return "{0}".format(self.name)
@@ -287,7 +235,7 @@ class Strategies:
 
     @property
     def hashes(self) -> dict:
-        return {strategy.name_hash: strategy for strategy in self}
+        pass
 
     def __iter__(self) -> Iterator[BaseStrategy]:
         return iter(self._strategies)

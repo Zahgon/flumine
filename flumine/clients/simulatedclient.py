@@ -16,36 +16,25 @@ class SimulatedClient(BaseClient):
     CURRENCY_CODE = "GBP"
 
     def login(self) -> None:
-        return
+        pass
 
     def keep_alive(self) -> None:
-        return
+        pass
 
     def logout(self) -> None:
-        return
+        pass
 
     def update_account_details(self) -> None:
-        self.account_details = AccountDetails(
-            **{"discountRate": self.DISCOUNT_RATE, "currencyCode": self.CURRENCY_CODE}
-        )
+        pass
 
     @property
     def min_bet_size(self) -> Optional[float]:
-        if self.account_details:
-            return currency_parameters[self.account_details.currency_code][
-                "min_bet_size"
-            ]
+        pass
 
     @property
     def min_bsp_liability(self) -> Optional[float]:
-        if self.account_details:
-            return currency_parameters[self.account_details.currency_code][
-                "min_bsp_liability"
-            ]
+        pass
 
     @property
     def min_bet_payout(self) -> Optional[float]:
-        if self.account_details:
-            return currency_parameters[self.account_details.currency_code][
-                "min_bet_payout"
-            ]
+        pass

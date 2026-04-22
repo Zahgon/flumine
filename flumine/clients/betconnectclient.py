@@ -17,81 +17,20 @@ class BetConnectClient(BaseClient):
     VENUE = VenueType.BETCONNECT
 
     def login(self) -> Optional[resources.Login]:
-        try:
-            return self.betting_client.account.login()
-        except BetConnectException as e:
-            logger.error(
-                "BetConnectClient `account.login` error",
-                exc_info=True,
-                extra={
-                    "client": self.betting_client,
-                    "trading_function": "account.login",
-                    "response": e,
-                },
-            )
+        pass
 
     def keep_alive(self) -> Optional[resources.Login]:
-        try:
-            return self.betting_client.account.refresh_session_token()
-        except BetConnectException as e:
-            logger.error(
-                "BetConnectClient `account.refresh_session_token` error",
-                exc_info=True,
-                extra={
-                    "client": self.betting_client,
-                    "trading_function": "account.refresh_session_token",
-                    "response": e,
-                },
-            )
+        pass
 
     def logout(self) -> None:
-        try:
-            return self.betting_client.account.logout()
-        except BetConnectException as e:
-            logger.error(
-                "BetConnectClient `account.logout` error",
-                exc_info=True,
-                extra={
-                    "client": self.betting_client,
-                    "trading_function": "account.logout",
-                    "response": e,
-                },
-            )
+        pass
 
     def update_account_details(self) -> None:
         # get details
-        account_details = self._get_account_details()
-        if account_details:
-            self.account_details = account_details
-        # get funds
-        account_funds = self._get_account_funds()
-        if account_funds:
-            self.account_funds = account_funds
+        pass
 
     def _get_account_details(self) -> Optional[resources.AccountPreferences]:
-        try:
-            return self.betting_client.account.get_user_preferences()
-        except BetConnectException as e:
-            logger.error(
-                "BetConnectClient `account.get_user_preferences` error",
-                exc_info=True,
-                extra={
-                    "client": self.betting_client,
-                    "trading_function": "account.get_user_preferences",
-                    "response": e,
-                },
-            )
+        pass
 
     def _get_account_funds(self) -> Optional[resources.Balance]:
-        try:
-            return self.betting_client.account.get_balance()
-        except BetConnectException as e:
-            logger.error(
-                "BetConnectClient `account.get_balance` error",
-                exc_info=True,
-                extra={
-                    "client": self.betting_client,
-                    "trading_function": "account.get_balance",
-                    "response": e,
-                },
-            )
+        pass

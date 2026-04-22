@@ -57,17 +57,7 @@ STRATEGY_NAME_HASH_LENGTH = 13
 
 
 def detect_file_type(file_path: Union[str, tuple]) -> str:
-    if isinstance(file_path, tuple):
-        file_path = file_path[0]
-    path_name = Path(file_path).name
-    market_match = bool(MARKET_ID_REGEX.match(path_name))
-    event_match = bool(EVENT_ID_REGEX.match(path_name))
-    if market_match and not event_match:
-        return "MARKET"
-    elif not market_match and event_match:
-        return "EVENT"
-    else:
-        return "UNKNOWN"
+    pass
 
 
 def create_short_uuid() -> str:
@@ -134,13 +124,7 @@ def make_prices(min_price, cutoffs):
 
 
 def make_line_prices(min_unit: float, max_unit: float, interval: float) -> list:
-    prices = [min_unit]
-    price = min_unit
-    while True:
-        price += interval
-        if price > max_unit:
-            return prices
-        prices.append(price)
+    pass
 
 
 PRICES = make_prices(MIN_PRICE, CUTOFFS)
@@ -199,15 +183,7 @@ def get_sp(runner: RunnerBook) -> Optional[float]:
 
 
 def price_ticks_away(price: float, n_ticks: int, prices=None) -> float:
-    prices = PRICES_FLOAT if not prices else prices
-    try:
-        price_index = prices.index(price)
-        new_index = price_index + n_ticks
-        if new_index < 0:
-            return 1.01
-        return prices[new_index]
-    except IndexError:
-        return 1000
+    pass
 
 
 def calculate_matched_exposure(mb: list, ml: list) -> Tuple:

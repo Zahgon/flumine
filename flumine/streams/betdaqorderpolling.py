@@ -75,4 +75,4 @@ class BetdaqOrderPolling(BaseStream):
 
     @property
     def stream_running(self) -> bool:
-        return True
+        pass

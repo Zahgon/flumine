@@ -45,9 +45,7 @@ class BaseEvent:
 
     @property
     def elapsed_seconds(self):
-        return (
-            datetime.datetime.now(datetime.timezone.utc) - self._time_created
-        ).total_seconds()
+        pass
 
     def __str__(self):
         return "<{0} [{1}]>".format(self.EVENT_TYPE.name, self.QUEUE_TYPE.name)

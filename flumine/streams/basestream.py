@@ -66,23 +66,16 @@ class BaseStream(threading.Thread):
         raise NotImplementedError
 
     def stop(self) -> None:
-        if self._stream:
-            self._stream.stop()
+        pass
 
     @property
     def betting_client(self) -> betfairlightweight.APIClient:
-        return self.client.betting_client
+        pass
 
     @property
     def client(self):
-        if self._client:
-            return self._client
-        else:
-            return self.flumine.clients.get_default()
+        pass
 
     @property
     def stream_running(self) -> bool:
-        if self._stream:
-            return self._stream.running
-        else:
-            return False
+        pass

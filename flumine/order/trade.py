@@ -74,14 +74,7 @@ class Trade:
 
     @property
     def complete(self) -> bool:
-        if self.status != TradeStatus.LIVE:
-            return False
-        if self.pending_orders:
-            return False
-        for order in self.orders:
-            if not order.complete:
-                return False
-        return True
+        pass
 
     def create_order(
         self,
@@ -92,21 +85,7 @@ class Trade:
         context: dict = None,
         notes: collections.OrderedDict = None,
     ) -> BetfairOrder:
-        if order_type.VENUE != order.VENUE:
-            raise OrderError(
-                "Incorrect order/order_type venue combination for trade.create_order"
-            )
-        order = order(
-            trade=self,
-            side=side,
-            order_type=order_type,
-            handicap=self.handicap,
-            sep=sep,
-            context=context,
-            notes=notes,
-        )
-        self.orders.append(order)
-        return order
+        pass
 
     def create_order_replacement(
         self,
@@ -117,25 +96,7 @@ class Trade:
     ) -> BetfairOrder:
         """Create new order due to replace
         execution"""
-        order_type = LimitOrder(
-            price=new_price,
-            size=size,
-            persistence_type=order.order_type.persistence_type,
-        )
-        replacement_order = BetfairOrder(
-            trade=self,
-            side=order.side,
-            order_type=order_type,
-            handicap=order.handicap,
-            sep=order.sep,
-            context=order.context,
-            notes=order.notes,
-        )
-        replacement_order.date_time_created = date_time_created
-        replacement_order.responses.date_time_created = date_time_created
-        replacement_order.update_client(order.client)
-        self.orders.append(replacement_order)
-        return replacement_order
+        pass
 
     def create_order_from_current(
         self, client, current_order: CurrentOrder, order_id: str
@@ -183,30 +144,15 @@ class Trade:
         context: dict = None,
         notes: collections.OrderedDict = None,
     ) -> BetdaqOrder:
-        if order_type.VENUE != order.VENUE:
-            raise OrderError(
-                "Incorrect order/order_type venue combination for trade.create_order"
-            )
-        order = order(
-            trade=self,
-            side=side,
-            order_type=order_type,
-            handicap=self.handicap,
-            sep=sep,
-            context=context,
-            notes=notes,
-        )
-        self.orders.append(order)
-        return order
+        pass
 
     @property
     def elapsed_seconds(self) -> Optional[float]:
-        for order in self.orders:
-            return order.elapsed_seconds  # return first order
+        pass
 
     @property
     def notes_str(self) -> str:
-        return ",".join(str(x) for x in self.notes.values())
+        pass
 
     @property
     def info(self) -> dict:

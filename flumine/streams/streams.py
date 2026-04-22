@@ -101,77 +101,7 @@ class Streams:
 
     def add_stream(self, strategy: BaseStrategy) -> None:
         # markets
-        if isinstance(strategy.market_filter, dict) or strategy.market_filter is None:
-            market_filters = [strategy.market_filter]
-        else:
-            market_filters = strategy.market_filter
-        for market_filter in market_filters:
-            for stream in self:  # check if market stream already exists
-                if (
-                    isinstance(stream, strategy.stream_class)
-                    and stream.market_filter == market_filter
-                    and stream.market_data_filter == strategy.market_data_filter
-                    and stream.streaming_timeout == strategy.streaming_timeout
-                    and stream.conflate_ms == strategy.conflate_ms
-                ):
-                    logger.info(
-                        "Using %s (%s) for strategy %s",
-                        strategy.stream_class,
-                        stream.stream_id,
-                        strategy,
-                    )
-                    strategy.streams.append(stream)
-                    break
-            else:  # nope? lets create a new one
-                stream_id = self._increment_stream_id()
-                logger.info(
-                    "Creating new %s (%s) for strategy %s",
-                    strategy.stream_class,
-                    stream_id,
-                    strategy,
-                )
-                stream = strategy.stream_class(
-                    flumine=self.flumine,
-                    stream_id=stream_id,
-                    market_filter=market_filter,
-                    market_data_filter=strategy.market_data_filter,
-                    streaming_timeout=strategy.streaming_timeout,
-                    conflate_ms=strategy.conflate_ms,
-                )
-                self._streams.append(stream)
-                strategy.streams.append(stream)
-        # sports data
-        for subscription in strategy.sports_data_filter:
-            for stream in self:  # check if sports data stream already exists
-                if (
-                    isinstance(stream, SportsDataStream)
-                    and stream.sports_data_filter == subscription
-                    and stream.streaming_timeout == strategy.streaming_timeout
-                ):
-                    logger.info(
-                        "Using %s (%s) for strategy %s",
-                        strategy.stream_class,
-                        stream.stream_id,
-                        strategy,
-                    )
-                    strategy.streams.append(stream)
-                    break
-            else:  # nope? lets create a new one
-                stream_id = self._increment_stream_id()
-                logger.info(
-                    "Creating new %s (%s) for strategy %s",
-                    strategy.stream_class,
-                    stream_id,
-                    strategy,
-                )
-                stream = SportsDataStream(
-                    flumine=self.flumine,
-                    stream_id=stream_id,
-                    sports_data_filter=subscription,
-                    streaming_timeout=strategy.streaming_timeout,
-                )
-                self._streams.append(stream)
-                strategy.streams.append(stream)
+        pass
 
     def add_historical_stream(
         self,
@@ -182,57 +112,7 @@ class Streams:
         event_groups: dict,
         **listener_kwargs,
     ) -> HistoricalStream:
-        for stream in self:
-            # Get the expected event group of a stream considering its event id and group mapping
-            event_group = (
-                event_groups.get(stream.event_id, stream.event_id)
-                if event_processing
-                else None
-            )
-            if (
-                stream.market_filter == market
-                and stream.event_processing == event_processing
-                and stream.event_group == event_group
-                and stream.listener_kwargs == listener_kwargs
-            ):
-                return stream
-        else:
-            stream_id = self._increment_stream_id()
-            event_id = getattr(market_definition, "event_id", None)
-            if event_processing and event_id is None:
-                logger.warning("EventId not found for market %s" % market)
-            event_group = (
-                event_groups.get(event_id, event_id) if event_processing else None
-            )  # Event ID by default, None if event_processing is False
-            logger.info(
-                "Creating new %s (%s) for strategy %s",
-                HistoricalStream.__name__,
-                stream_id,
-                strategy,
-                extra={
-                    "strategy": strategy,
-                    "stream_id": stream_id,
-                    "market_filter": market,
-                    "event_group": event_group,
-                    "event_id": event_id,
-                    "event_processing": event_processing,
-                },
-            )
-            stream = HistoricalStream(
-                flumine=self.flumine,
-                stream_id=stream_id,
-                market_filter=market,
-                market_data_filter=strategy.market_data_filter,
-                streaming_timeout=strategy.streaming_timeout,
-                conflate_ms=strategy.conflate_ms,
-                output_queue=False,
-                event_processing=event_processing,
-                event_group=event_group,
-                event_id=event_id,
-                **listener_kwargs,
-            )
-            self._streams.append(stream)
-            return stream
+        pass
 
     """ order data """
 
@@ -305,8 +185,7 @@ class Streams:
                 time.sleep(0.5)  # prevent an SSL lock
 
     def stop(self) -> None:
-        for stream in self:
-            stream.stop()
+        pass
 
     def _increment_stream_id(self) -> int:
         self._stream_id += int(1e4)

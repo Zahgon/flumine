@@ -148,9 +148,7 @@ class BaseOrder:
         self._update_status(OrderStatus.REPLACING)
 
     def violation(self, violation_msg: str) -> None:
-        self._update_status(OrderStatus.VIOLATION)
-        self.violation_msg = violation_msg
-        self.update_data.clear()
+        pass
 
     # updates
     def place(self, publish_time: int, market_version: int, async_: bool) -> None:
@@ -198,12 +196,7 @@ class BaseOrder:
 
     @property
     def current_order(self) -> Union[CurrentOrder, SimulatedOrder]:
-        if self._simulated:
-            return self.simulated
-        elif self.responses.current_order:
-            return self.responses.current_order
-        elif self.responses.place_response:
-            return self.responses.place_response
+        pass
 
     @property
     def average_price_matched(self) -> float:
@@ -211,18 +204,15 @@ class BaseOrder:
 
     @property
     def sep(self) -> str:
-        return self._sep
+        pass
 
     @sep.setter
     def sep(self, new_sep: str) -> None:
-        if self.is_valid_customer_order_ref_character(new_sep):
-            self._sep = new_sep
-        else:
-            raise ValueError(f"Invalid sep: {new_sep}")
+        pass
 
     @staticmethod
     def is_valid_customer_order_ref_character(c: str) -> bool:
-        return True
+        pass
 
     @property
     def size_matched(self) -> float:
@@ -246,54 +236,35 @@ class BaseOrder:
 
     @property
     def elapsed_seconds(self) -> Optional[float]:
-        date_time_placed = self.responses.date_time_placed
-        if date_time_placed:
-            return (
-                datetime.datetime.now(datetime.timezone.utc) - date_time_placed
-            ).total_seconds()
-        else:
-            return
+        pass
 
     @property
     def elapsed_seconds_created(self) -> float:
-        return (
-            datetime.datetime.now(datetime.timezone.utc) - self.date_time_created
-        ).total_seconds()
+        pass
 
     @property
     def elapsed_seconds_executable(self) -> Optional[float]:
-        if self.date_time_execution_complete and self.responses.date_time_placed:
-            return (
-                self.date_time_execution_complete - self.responses.date_time_placed
-            ).total_seconds()
+        pass
 
     @property
     def elapsed_seconds_status_update(self) -> float:
-        return (
-            datetime.datetime.now(datetime.timezone.utc) - self.date_time_status_update
-        ).total_seconds()
+        pass
 
     @property
     def profit(self) -> float:
-        if self._simulated:
-            return self.simulated.profit
-        else:
-            if self.cleared_order:
-                return self.cleared_order.profit
-            else:
-                return 0.0
+        pass
 
     @property
     def market_id(self) -> str:
-        return self.trade.market_id
+        pass
 
     @property
     def customer_order_ref(self) -> str:
-        return "%s%s%s" % (self.trade.strategy.name_hash, self.sep, self.id)
+        pass
 
     @property
     def notes_str(self) -> str:
-        return ",".join(str(x) for x in self.notes.values())
+        pass
 
     @property
     def info(self) -> dict:
@@ -405,100 +376,41 @@ class BetfairOrder(BaseOrder):
 
     # instructions
     def create_place_instruction(self) -> dict:
-        if self.order_type.ORDER_TYPE == OrderTypes.LIMIT:
-            return {
-                "customerOrderRef": self.customer_order_ref,
-                "selectionId": self.selection_id,
-                "side": self.side,
-                "orderType": "LIMIT",
-                "limitOrder": self.order_type.place_instruction(),
-                "handicap": self.handicap,
-            }
-        elif self.order_type.ORDER_TYPE == OrderTypes.LIMIT_ON_CLOSE:
-            return {
-                "customerOrderRef": self.customer_order_ref,
-                "selectionId": self.selection_id,
-                "side": self.side,
-                "orderType": "LIMIT_ON_CLOSE",
-                "limitOnCloseOrder": self.order_type.place_instruction(),
-                "handicap": self.handicap,
-            }
-        elif self.order_type.ORDER_TYPE == OrderTypes.MARKET_ON_CLOSE:
-            return {
-                "customerOrderRef": self.customer_order_ref,
-                "selectionId": self.selection_id,
-                "side": self.side,
-                "orderType": "MARKET_ON_CLOSE",
-                "marketOnCloseOrder": self.order_type.place_instruction(),
-                "handicap": self.handicap,
-            }
+        pass
 
     def create_cancel_instruction(self) -> dict:
-        return {
-            "betId": self.bet_id,
-            "sizeReduction": self.update_data.get("size_reduction"),
-        }
+        pass
 
     def create_update_instruction(self) -> dict:
-        return {
-            "betId": self.bet_id,
-            "newPersistenceType": self.order_type.persistence_type,
-        }
+        pass
 
     def create_replace_instruction(self) -> dict:
-        return {"betId": self.bet_id, "newPrice": self.update_data["new_price"]}
+        pass
 
     # currentOrder
     @property
     def average_price_matched(self) -> float:
-        try:
-            return self.current_order.average_price_matched or 0.0
-        except AttributeError:
-            return 0.0
+        pass
 
     @property
     def size_matched(self) -> float:
-        try:
-            return self.current_order.size_matched or 0.0
-        except AttributeError:
-            return 0.0
+        pass
 
     @property
     def size_remaining(self):
-        try:
-            return self.current_order.size_remaining or 0.0
-        except AttributeError:
-            if self.order_type.ORDER_TYPE == OrderTypes.LIMIT:
-                size = self.order_type.size or self.order_type.bet_target_size
-                if (
-                    self.size_matched > 0
-                ):  # placeResponse does not include sizeRemaining
-                    return round(size - self.size_matched, 2)
-                else:
-                    return size
-            else:
-                return self.order_type.liability
+        pass
 
     @property
     def size_cancelled(self) -> float:
-        try:
-            return self.current_order.size_cancelled or 0.0
-        except AttributeError:
-            return 0.0
+        pass
 
     @property
     def size_lapsed(self) -> float:
-        try:
-            return self.current_order.size_lapsed or 0.0
-        except AttributeError:
-            return 0.0
+        pass
 
     @property
     def size_voided(self) -> float:
-        try:
-            return self.current_order.size_voided or 0.0
-        except AttributeError:
-            return 0.0
+        pass
 
     @staticmethod
     def is_valid_customer_order_ref_character(c: str) -> bool:
@@ -509,10 +421,7 @@ class BetfairOrder(BaseOrder):
         CustomerRef can contain: upper/lower chars, digits, chars
          : - . _ + * : ; ~ only.
         """
-        if len(c) != 1:
-            return False
-        else:
-            return c in VALID_BETFAIR_CUSTOMER_ORDER_REF_CHARACTERS
+        pass
 
 
 class BetdaqOrder(BaseOrder):
@@ -574,65 +483,43 @@ class BetdaqOrder(BaseOrder):
 
     # instructions
     def create_place_instruction(self) -> dict:
-        if self.order_type.ORDER_TYPE == OrderTypes.LIMIT:
-            return self.order_type.place_instruction(self._polarity, int(self.id))
+        pass
 
     def create_cancel_instruction(self) -> dict:
-        return self.bet_id
+        pass
 
     def create_update_instruction(self) -> dict:
-        return betdaq.filters.update_order(**self.update_data)
+        pass
 
     @property
     def _polarity(self):
-        if self.side == "BACK":
-            return 1
-        else:
-            return 2
+        pass
 
     # currentOrder
     @property
     def average_price_matched(self) -> float:
-        try:
-            return self.current_order.get("matched_price", 0)
-        except AttributeError:
-            return 0.0
+        pass
 
     @property
     def size_matched(self) -> float:
-        try:
-            return self.current_order.get("matched_size", 0)
-        except AttributeError:
-            return 0.0
+        pass
 
     @property
     def size_remaining(self):
-        if self.current_order.get("status") in ["Settled", "Cancelled", "Void"]:
-            return 0.0
-        if "size_remaining" in self.current_order:
-            return self.current_order.get("size_remaining", 0)
-        try:
-            return self.current_order.get("remaining_size", 0)
-        except AttributeError:
-            return self.order_type.size
+        pass
 
     @property
     def size_cancelled(self) -> float:
-        return 0.0  # todo
+        pass
 
     @property
     def size_lapsed(self) -> float:
-        return 0.0  # todo
+        pass
 
     @property
     def size_voided(self) -> float:
-        return 0.0  # todo
+        pass
 
     @property
     def current_order(self) -> Union[CurrentOrder, SimulatedOrder, dict]:
-        if self.responses.current_order:
-            return self.responses.current_order
-        elif self.responses.place_response:
-            return self.responses.place_response
-        else:
-            return {}
+        pass

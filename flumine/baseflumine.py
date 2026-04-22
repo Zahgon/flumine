@@ -112,23 +112,21 @@ class BaseFlumine:
         client.trading_controls.append(client_control(self, client, **kwargs))
 
     def add_trading_control(self, trading_control: Type[BaseControl], **kwargs) -> None:
-        logger.info("Adding trading control %s", trading_control.NAME)
-        self.trading_controls.append(trading_control(self, **kwargs))
+        pass
 
     def add_market_middleware(self, middleware: Middleware) -> None:
         logger.info("Adding market middleware %s", middleware)
         self._market_middleware.append(middleware)
 
     def add_logging_control(self, logging_control: LoggingControl) -> None:
-        logger.info("Adding logging control %s", logging_control.NAME)
-        self._logging_controls.append(logging_control)
+        pass
 
     def log_control(self, event: events.BaseEvent) -> None:
         for logging_control in self._logging_controls:
             logging_control.logging_queue.put(event)
 
     def _add_default_workers(self) -> None:
-        return
+        pass
 
     def _process_market_books(self, event: events.MarketBookEvent) -> None:
         for market_book in event.event:
@@ -216,7 +214,7 @@ class BaseFlumine:
 
     def process_order_package(self, order_package) -> None:
         """Execute through client."""
-        order_package.client.execution.handler(order_package)
+        pass
 
     def _add_market(self, market_id: str, market_book: resources.MarketBook) -> Market:
         logger.info("Adding: %s to markets", market_id)

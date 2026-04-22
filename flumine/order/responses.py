@@ -21,20 +21,14 @@ class Responses:
             self._date_time_placed = datetime.datetime.now(datetime.timezone.utc)
 
     def cancelled(self, response) -> None:
-        self.cancel_responses.append(response)
+        pass
 
     def replaced(self, response) -> None:
-        self.replace_responses.append(response)
+        pass
 
     def updated(self, response) -> None:
-        self.update_responses.append(response)
+        pass
 
     @property
     def date_time_placed(self) -> Optional[datetime.datetime]:
-        if self._date_time_placed:
-            return self._date_time_placed
-        elif self.current_order:
-            try:
-                return self.current_order.placed_date
-            except AttributeError:
-                return
+        pass

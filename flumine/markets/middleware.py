@@ -90,94 +90,11 @@ class SimulatedMiddleware(Middleware):
         removal_handicap: int,
         removal_adjustment_factor: float,
     ) -> None:
-        for order in market.blotter:
-            if order.simulated:
-                if order.lookup == (
-                    market.market_id,
-                    removal_selection_id,
-                    removal_handicap,
-                ):
-                    # cancel and void order
-                    order.simulated.size_matched = 0
-                    order.simulated.average_price_matched = 0
-                    order.simulated.matched = []
-                    if order.order_type.ORDER_TYPE == OrderTypes.LIMIT:
-                        order.simulated.size_voided = order.order_type.size
-                    else:
-                        order.simulated.size_voided = order.order_type.liability
-                    logger.warning(
-                        "Order voided on non runner %s",
-                        order.selection_id,
-                        extra=order.info,
-                    )
-                else:
-                    # TODO: "Where an SP lay bet in a win market has a maximum odds limit specified,..."
-                    if (
-                        order.order_type.ORDER_TYPE == OrderTypes.MARKET_ON_CLOSE
-                    ) and order.side == "LAY":
-                        if market.market_type == "WIN":
-                            runner = [
-                                x
-                                for x in market.market_book.runners
-                                if x.selection_id == order.selection_id
-                                and x.handicap == order.handicap
-                            ][0]
-                            runner_adjustment_factor = runner.adjustment_factor
-                            # See https://github.com/betcode-org/flumine/issues/454
-                            multiplier = 1 - (
-                                removal_adjustment_factor
-                                / (100 - runner_adjustment_factor)
-                            )
-                            order.order_type.liability *= multiplier
-                            if order.average_price_matched:
-                                # We will get here if the NR is declared inplay
-                                order.current_order.size_matched = round(
-                                    order.order_type.liability
-                                    / (order.average_price_matched - 1),
-                                    2,
-                                )
-                            logger.warning(
-                                "WIN MARKET_ON_CLOSE Order adjusted due to non runner %s",
-                                order.selection_id,
-                                extra=order.info,
-                            )
-                        elif market.market_type in {"PLACE", "OTHER_PLACE"}:
-                            multiplier = (100 - removal_adjustment_factor) * 0.01
-                            order.order_type.liability *= multiplier
-                            if order.average_price_matched:
-                                # We will get here if the NR is declared inplay
-                                order.current_order.size_matched = round(
-                                    order.order_type.liability
-                                    / (order.average_price_matched - 1),
-                                    2,
-                                )
-                            logger.warning(
-                                "PLACE MARKET_ON_CLOSE Order adjusted due to non runner %s",
-                                order.selection_id,
-                                extra=order.info,
-                            )
-                    elif (
-                        removal_adjustment_factor
-                        and removal_adjustment_factor >= WIN_MINIMUM_ADJUSTMENT_FACTOR
-                    ):
-                        # todo place market
-                        for match in order.simulated.matched:
-                            match[1] = self._calculate_reduction_factor(
-                                match[1], removal_adjustment_factor
-                            )
-                        _, order.simulated.average_price_matched = wap(
-                            order.simulated.matched
-                        )
-                        logger.warning(
-                            "Order adjusted due to non runner %s",
-                            order.selection_id,
-                            extra=order.info,
-                        )
+        pass
 
     @staticmethod
     def _calculate_reduction_factor(price: float, adjustment_factor: float) -> float:
-        price_adjusted = round(price * (1 - (adjustment_factor / 100)), 2)
-        return max(price_adjusted, 1.01)  # min: 1.01
+        pass
 
     def _process_simulated_orders(self, market, market_analytics: dict) -> None:
         """
@@ -244,13 +161,7 @@ class SimulatedMiddleware(Middleware):
 
     @staticmethod
     def _process_runner(market_analytics: dict, runner: RunnerBook) -> None:
-        try:
-            runner_analytics = market_analytics[(runner.selection_id, runner.handicap)]
-        except KeyError:
-            runner_analytics = market_analytics[
-                (runner.selection_id, runner.handicap)
-            ] = RunnerAnalytics(runner)
-        runner_analytics(runner)
+        pass
 
 
 class RunnerAnalytics:
@@ -272,20 +183,7 @@ class RunnerAnalytics:
         self.runner = runner
 
     def _calculate_traded(self, traded_volume: list) -> dict:
-        p_v, traded = self._p_v, {}
-        # create dictionary
-        c_v = {i["price"]: i["size"] for i in traded_volume}
-        # calculate difference
-        for key, value in c_v.items():
-            if key in p_v:
-                new_value = float(value) - float(p_v[key])
-                if new_value > 0:
-                    traded[key] = round(new_value, 2)
-            else:
-                traded[key] = value
-        # cache for next update
-        self._p_v = c_v
-        return traded
+        pass
 
 
 class SimulatedSportsDataMiddleware(Middleware):

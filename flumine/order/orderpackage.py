@@ -64,23 +64,10 @@ class BaseOrderPackage(BaseEvent):
         return False
 
     def reset_orders(self, complete: bool = False) -> None:
-        for order in self:
-            with order.trade:
-                if complete:
-                    order.execution_complete()
-                else:
-                    order.executable()
+        pass
 
     def calc_simulated_delay(self) -> float:
-        if self.client.execution.VENUE == VenueType.SIMULATED:
-            if self.package_type == OrderPackageType.PLACE:
-                return config.place_latency + self.bet_delay
-            elif self.package_type == OrderPackageType.CANCEL:
-                return config.cancel_latency
-            elif self.package_type == OrderPackageType.UPDATE:
-                return config.update_latency
-            elif self.package_type == OrderPackageType.REPLACE:
-                return config.replace_latency + self.bet_delay
+        pass
 
     @property
     def place_instructions(self) -> list:
@@ -104,11 +91,11 @@ class BaseOrderPackage(BaseEvent):
 
     @property
     def orders(self) -> list:
-        return [o for o in self._orders if o.status != OrderStatus.VIOLATION]
+        pass
 
     @property
     def retry_count(self) -> int:
-        return self._retry_count
+        pass
 
     @property
     def info(self) -> dict:
@@ -130,12 +117,11 @@ class BaseOrderPackage(BaseEvent):
 
     @property
     def market_version(self) -> Optional[dict]:
-        if self._market_version:
-            return {"version": self._market_version}
+        pass
 
     @property
     def date_time_created(self) -> datetime.datetime:
-        return self._time_created
+        pass
 
     def __iter__(self) -> Iterator[BaseOrder]:
         return iter(self.orders)
@@ -149,34 +135,23 @@ class BetfairOrderPackage(BaseOrderPackage):
 
     @property
     def place_instructions(self) -> list:
-        return [order.create_place_instruction() for order in self]
+        pass
 
     @property
     def cancel_instructions(self) -> list:
-        return [order.create_cancel_instruction() for order in self]
+        pass
 
     @property
     def update_instructions(self) -> list:
-        return [order.create_update_instruction() for order in self]
+        pass
 
     @property
     def replace_instructions(self) -> list:
-        return [
-            order.create_replace_instruction()
-            for order in self
-            if order.status != OrderStatus.EXECUTION_COMPLETE
-        ]
+        pass
 
     @classmethod
     def order_limit(cls, package_type: OrderPackageType) -> int:
-        if package_type == OrderPackageType.PLACE:
-            return order_limits["placeOrders"]
-        elif package_type == OrderPackageType.CANCEL:
-            return order_limits["cancelOrders"]
-        elif package_type == OrderPackageType.UPDATE:
-            return order_limits["updateOrders"]
-        elif package_type == OrderPackageType.REPLACE:
-            return order_limits["replaceOrders"]
+        pass
 
 
 class BetdaqOrderPackage(BaseOrderPackage):
@@ -184,22 +159,17 @@ class BetdaqOrderPackage(BaseOrderPackage):
 
     @property
     def place_instructions(self) -> list:
-        return [order.create_place_instruction() for order in self]
+        pass
 
     @property
     def cancel_instructions(self) -> list:
-        return [order.create_cancel_instruction() for order in self]
+        pass
 
     @property
     def update_instructions(self) -> list:
-        return [order.create_update_instruction() for order in self]
+        pass
 
     @classmethod
     def order_limit(cls, package_type: OrderPackageType) -> int:
         # todo confirm all values
-        if package_type == OrderPackageType.PLACE:
-            return 10  # different per call / punter?
-        elif package_type == OrderPackageType.CANCEL:
-            return 10  # unlimited?
-        elif package_type == OrderPackageType.UPDATE:
-            return 50
+        pass

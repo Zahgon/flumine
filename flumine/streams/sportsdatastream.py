@@ -52,18 +52,4 @@ class SportsDataStream(BaseStream):
 
     def handle_output(self) -> None:
         """Handles output from stream."""
-        while self.is_alive():
-            try:
-                sports_data = self._output_queue.get(
-                    block=True, timeout=self.streaming_timeout
-                )
-            except queue.Empty:
-                market_ids = self.flumine.markets.open_market_ids
-                if market_ids:
-                    sports_data = self._listener.snap(market_ids=market_ids)
-                else:
-                    continue
-            if sports_data:
-                self.flumine.handler_queue.put(SportsDataEvent(sports_data))
-
-        logger.info("Stopped output_thread (SportsDataStream %s)", self.stream_id)
+        pass

@@ -19,11 +19,4 @@ class BaseControl:
         raise NotImplementedError
 
     def _on_error(self, order: BaseOrder, error: str) -> None:
-        violation_msg = "Order has violated: %s Error: %s" % (self.NAME, error)
-        order.violation(violation_msg)
-        if logger.isEnabledFor(logging.WARNING):
-            logger.warning(
-                violation_msg,
-                extra={"control": self.NAME, "error": error, "order": order.info},
-            )
-        raise ControlError(violation_msg)
+        pass

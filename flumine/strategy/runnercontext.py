@@ -36,29 +36,20 @@ class RunnerContext:
 
     @property
     def executable_orders(self) -> bool:
-        if self.live_trades:
-            return True
-        else:
-            return False
+        pass
 
     @property
     def trade_count(self) -> int:
-        return len(self.trades)
+        pass
 
     @property
     def live_trade_count(self) -> int:
-        return len(self.live_trades)
+        pass
 
     @property
     def placed_elapsed_seconds(self) -> Optional[float]:
-        if self.datetime_last_placed:
-            return (
-                datetime.datetime.now(datetime.timezone.utc) - self.datetime_last_placed
-            ).total_seconds()
+        pass
 
     @property
     def reset_elapsed_seconds(self) -> Optional[float]:
-        if self.datetime_last_reset:
-            return (
-                datetime.datetime.now(datetime.timezone.utc) - self.datetime_last_reset
-            ).total_seconds()
+        pass

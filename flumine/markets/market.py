@@ -90,12 +90,7 @@ class Market:
         client=None,
         customer_strategy_ref=None,
     ) -> bool:
-        if customer_strategy_ref is None and config.customer_strategy_ref is None:
-            customer_strategy_ref = str(order.trade.strategy)[:15]
-        with self.transaction(
-            client=client, customer_strategy_ref=customer_strategy_ref
-        ) as t:
-            return t.place_order(order, market_version, execute, force)
+        pass
 
     def cancel_order(
         self, order, size_reduction: float = None, force: bool = False
@@ -118,19 +113,7 @@ class Market:
         set_to_be_sp_if_unmatched: bool = None,
         force: bool = False,
     ) -> bool:
-        with self.transaction(client=order.client) as t:
-            return t.update_order(
-                order,
-                new_persistence_type,
-                size_delta,
-                new_price,
-                expected_selection_reset_count,
-                expected_withdrawal_sequence_number,
-                cancel_on_in_running,
-                cancel_if_selection_reset,
-                set_to_be_sp_if_unmatched,
-                force,
-            )
+        pass
 
     def replace_order(
         self, order, new_price: float, market_version: int = None, force: bool = False
@@ -140,101 +123,55 @@ class Market:
 
     @property
     def event(self) -> dict:
-        event = defaultdict(list)
-        market_start_datetime = self.market_start_datetime
-        event_type_id = self.event_type_id
-        for market in self.flumine.markets.events[self.event_id]:
-            if (
-                market_start_datetime == market.market_start_datetime
-                or event_type_id in ["1", "3"]  # soccer, golf
-            ):
-                event[market.market_type].append(market)
-        return event
+        pass
 
     @property
     def event_type_id(self) -> str:
-        if self.market_catalogue:
-            return self.market_catalogue.event_type.id
-        elif self.market_book:
-            return self.market_book.market_definition.event_type_id
+        pass
 
     @property
     def event_id(self) -> str:
-        if self.market_catalogue:
-            return self.market_catalogue.event.id
-        elif self.market_book:
-            if self.market_book.market_definition:
-                return self.market_book.market_definition.event_id
-            else:
-                return ""
+        pass
 
     @property
     def market_type(self) -> str:
-        if self.market_catalogue and self.market_catalogue.description:
-            return self.market_catalogue.description.market_type
-        elif self.market_book:
-            return self.market_book.market_definition.market_type
+        pass
 
     @property
     def seconds_to_start(self) -> float:
-        return (
-            self.market_start_datetime - datetime.datetime.now(datetime.timezone.utc)
-        ).total_seconds()
+        pass
 
     @property
     def elapsed_seconds_closed(self) -> Optional[float]:
-        if self.closed and self.date_time_closed:
-            return (
-                datetime.datetime.now(datetime.timezone.utc) - self.date_time_closed
-            ).total_seconds()
+        pass
 
     @property
     def market_start_datetime(self):
-        if self.market_book:
-            return self.market_book.market_definition.market_time
-        elif self.market_catalogue:
-            return self.market_catalogue.market_start_time
-        else:
-            return datetime.datetime.fromtimestamp(0, tz=datetime.timezone.utc)
+        pass
 
     @property
     def market_start_hour_minute(self) -> Optional[str]:
-        msd = self.market_start_datetime
-        if msd:
-            return "{0:02d}{1:02d}".format(msd.hour, msd.minute)
+        pass
 
     @property
     def event_name(self) -> Optional[str]:
-        if self.market_catalogue:
-            return self.market_catalogue.event.name
-        elif self.market_book:
-            return self.market_book.market_definition.event_name
+        pass
 
     @property
     def country_code(self) -> Optional[str]:
-        if self.market_catalogue:
-            return self.market_catalogue.event.country_code
-        elif self.market_book:
-            return self.market_book.market_definition.country_code
+        pass
 
     @property
     def venue(self) -> Optional[str]:
-        if self.market_catalogue:
-            return self.market_catalogue.event.venue
-        elif self.market_book:
-            return self.market_book.market_definition.venue
+        pass
 
     @property
     def race_type(self) -> Optional[str]:
-        if self.market_catalogue and self.market_catalogue.description:
-            return self.market_catalogue.description.race_type
-        elif self.market_book:
-            return self.market_book.market_definition.race_type
+        pass
 
     @property
     def status(self) -> Optional[str]:
-        if self.market_book:
-            return self.market_book.status
+        pass
 
     def cleared(self, client) -> dict:
         orders = self.blotter.client_orders(client, matched_only=True)

@@ -51,15 +51,7 @@ class LimitOrder(BaseOrderType):
         self.line_range_info = line_range_info
 
     def place_instruction(self) -> dict:
-        return {
-            "size": self.size,
-            "price": self.price,
-            "persistenceType": self.persistence_type,
-            "timeInForce": self.time_in_force,
-            "minFillSize": self.min_fill_size,
-            "betTargetType": self.bet_target_type,
-            "betTargetSize": self.bet_target_size,
-        }
+        pass
 
     @property
     def info(self):
@@ -88,10 +80,7 @@ class LimitOnCloseOrder(BaseOrderType):
         self.price_ladder_definition = price_ladder_definition
 
     def place_instruction(self) -> dict:
-        return {
-            "liability": self.liability,
-            "price": self.price,
-        }
+        pass
 
     @property
     def info(self):
@@ -111,9 +100,7 @@ class MarketOnCloseOrder(BaseOrderType):
         self.liability = liability
 
     def place_instruction(self) -> dict:
-        return {
-            "liability": self.liability,
-        }
+        pass
 
     @property
     def info(self):
@@ -153,20 +140,7 @@ class BetdaqLimitOrder(BaseOrderType):
         self.price_ladder_definition = None
 
     def place_instruction(self, polarity, ref=None) -> dict:
-        return betdaq.filters.create_order(
-            SelectionId=self.betdaq_runner_id,
-            Stake=self.size,
-            Price=self.price,
-            Polarity=polarity,
-            ExpectedSelectionResetCount=self.runner_reset_count,
-            ExpectedWithdrawalSequenceNumber=self.withdrawal_sequence_number,
-            KillType=self.kill_type,
-            FillOrKillThreshold=self.fill_or_kill_threshold,
-            CancelOnInRunning=self.cancel_on_in_running,
-            CancelIfSelectionReset=self.cancel_if_selection_reset,
-            WithdrawalRepriceOption=self.withdrawal_reprice_option,
-            PunterReferenceNumber=ref,
-        )
+        pass
 
     @property
     def info(self):

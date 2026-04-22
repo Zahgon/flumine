@@ -58,24 +58,16 @@ class Clients:
             return self._clients[0]
 
     def login(self) -> None:
-        for client in self._clients:
-            client.login()
-            logger.info("Client login", extra=client.info)
+        pass
 
     def keep_alive(self) -> None:
-        for client in self._clients:
-            client.keep_alive()
-            logger.info("Client keep alive", extra=client.info)
+        pass
 
     def logout(self) -> None:
-        for client in self._clients:
-            client.logout()
-            logger.info("Client logout", extra=client.info)
+        pass
 
     def update_account_details(self) -> None:
-        for client in self._clients:
-            client.update_account_details()
-            logger.info("Client update account details", extra=client.info)
+        pass
 
     @property
     def simulated(self) -> bool:

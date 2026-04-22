@@ -55,18 +55,15 @@ class Markets:
 
     @property
     def markets(self) -> dict:
-        return self._markets
+        pass
 
     @property
     def open_market_ids(self) -> list:
-        return [m.market_id for m in self if m.status == "OPEN"]
+        pass
 
     @property
     def live_orders(self) -> bool:
-        for market in self:
-            if market.closed is False and market.blotter.has_live_orders:
-                return True
-        return False
+        pass
 
     def __iter__(self) -> Iterator[Market]:
         return iter(list(self.markets.values()))

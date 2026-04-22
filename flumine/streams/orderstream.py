@@ -63,30 +63,4 @@ class OrderStream(BaseStream):
         if live orders or time delta greater
         than SNAP_DELTA.
         """
-        last_snap = 1
-        while self.is_alive():
-            try:
-                order_books = self._output_queue.get(
-                    block=True, timeout=self.streaming_timeout
-                )
-            except queue.Empty:
-                active_open_markets = [
-                    m
-                    for m in self.flumine.markets
-                    if m.blotter.active and m.status == "OPEN"
-                ]
-                if active_open_markets and (time.time() - last_snap) > SNAP_DELTA:
-                    order_books = self._listener.snap(
-                        market_ids=self.flumine.markets.open_market_ids
-                    )
-                    last_snap = time.time()
-                elif active_open_markets:
-                    order_books = []
-                else:
-                    continue
-            if order_books or self.flumine.markets.live_orders:
-                for order_book in order_books:
-                    order_book.client = self.client
-                self.flumine.handler_queue.put(CurrentOrdersEvent(order_books))
-
-        logger.info("Stopped output_thread (OrderStream %s)", self.stream_id)
+        pass

@@ -152,7 +152,7 @@ class FlumineSimulation(BaseFlumine):
 
     def process_order_package(self, order_package) -> None:
         # place in pending list (wait for latency+delay)
-        self.handler_queue.append(order_package)
+        pass
 
     def _process_simulated_orders(self, market) -> None:
         """Remove order from blotter live

@@ -62,7 +62,7 @@ class Blotter:
 
     def get_trade(self, trade_id: str) -> Optional["Trade"]:
         """Returns the Trade with the given trade_id if one exists, else None."""
-        return self._trade_lookup.get(trade_id)
+        pass
 
     def strategy_trades(
         self,
@@ -70,10 +70,7 @@ class Blotter:
         trade_status: Optional[List] = None,
     ) -> list:
         """Returns all trades related to a strategy."""
-        trades = [t for t in self._trades if t.strategy == strategy]
-        if trade_status:
-            return [t for t in trades if t.status in trade_status]
-        return trades
+        pass
 
     def strategy_orders(
         self,
@@ -98,12 +95,7 @@ class Blotter:
         matched_only: Optional[bool] = None,
     ) -> list:
         """Returns all orders related to a strategy selection."""
-        orders = self._strategy_selection_orders[(strategy, selection_id, handicap)]
-        if order_status:
-            orders = [o for o in orders if o.status in order_status]
-        if matched_only:
-            orders = [o for o in orders if o.size_matched > 0]
-        return orders
+        pass
 
     def client_orders(
         self,
@@ -125,20 +117,15 @@ class Blotter:
         order_status: Optional[List[OrderStatus]] = None,
         matched_only: Optional[bool] = None,
     ) -> list:
-        orders = self._client_strategy_orders[(client, strategy)]
-        if order_status:
-            orders = [o for o in orders if o.status in order_status]
-        if matched_only:
-            orders = [o for o in orders if o.size_matched > 0]
-        return orders
+        pass
 
     @property
     def live_orders(self) -> Iterable:
-        return iter(list(self._live_orders))
+        pass
 
     @property
     def has_live_orders(self) -> bool:
-        return bool(self._live_orders)
+        pass
 
     def process_closed_market(self, market, market_book) -> None:
         number_of_winners = len(
@@ -194,32 +181,7 @@ class Blotter:
         Optionally include a potential new order to facilitate determining if said order would
         exceed an exposure limit
         """
-        orders = self.strategy_orders(strategy)
-        runners = set([order.lookup for order in orders])
-        if new_order is not None:
-            runners.add(new_order.lookup)
-        worst_possible_profits = [
-            self.get_exposures(
-                strategy,
-                lookup,
-                exclusion=exclusion,
-                new_order=(
-                    new_order
-                    if new_order is not None and new_order.lookup == lookup
-                    else None
-                ),
-            )
-            for lookup in runners
-        ]
-        worst_possible_profits_on_loses = [
-            wpp["worst_possible_profit_on_lose"] for wpp in worst_possible_profits
-        ]
-        differences = [
-            wpp["worst_possible_profit_on_win"] - wpp["worst_possible_profit_on_lose"]
-            for wpp in worst_possible_profits
-        ] + (market_book.number_of_active_runners - len(runners)) * [0]
-        worst_differences = sorted(differences)[: market_book.number_of_winners]
-        return sum(worst_possible_profits_on_loses) + sum(worst_differences)
+        pass
 
     def selection_exposure(self, strategy, lookup: tuple) -> float:
         """Returns strategy/selection exposure, which is the worse-case loss arising
@@ -227,78 +189,13 @@ class Blotter:
             positive = potential loss
             zero = no potential loss
         """
-        exposures = self.get_exposures(strategy=strategy, lookup=lookup)
-        exposure = -min(
-            exposures["worst_possible_profit_on_win"],
-            exposures["worst_possible_profit_on_lose"],
-        )
-        return max(exposure, 0.0)
+        pass
 
     def get_exposures(
         self, strategy, lookup: tuple, exclusion=None, new_order=None
     ) -> dict:
         """Returns strategy/selection exposures as a dict."""
-        mb, ml = [], []  # matched bets, (price, size)
-        ub, ul = [], []  # unmatched bets, (price, size)
-        moc_win_liability = 0.0
-        moc_lose_liability = 0.0
-        for order in self.strategy_selection_orders(strategy, *lookup[1:]) + (
-            [new_order] if new_order is not None else []
-        ):
-            if order == exclusion:
-                continue
-            if order.status in PENDING_STATUS:
-                continue
-            if order.order_type.ORDER_TYPE == ORDER_TYPE_LIMIT:
-                _size_matched = order.size_matched  # cache
-                _order_side = order.side
-                if _size_matched:
-                    if order.order_type.price_ladder_definition == "LINE_RANGE":
-                        average_price_matched = 2.0
-                    else:
-                        average_price_matched = order.average_price_matched
-                    if _order_side == "BACK":
-                        mb.append((average_price_matched, _size_matched))
-                    else:
-                        ml.append((average_price_matched, _size_matched))
-                if not order.complete:
-                    _size_remaining = order.size_remaining  # cache
-                    if order.order_type.price_ladder_definition == "LINE_RANGE":
-                        order_type_price = 2.0
-                    else:
-                        order_type_price = order.order_type.price
-                    if order_type_price and _size_remaining:
-                        if _order_side == "BACK":
-                            ub.append((order_type_price, _size_remaining))
-                        else:
-                            ul.append((order_type_price, _size_remaining))
-            elif order.order_type.ORDER_TYPE in ORDER_TYPES_SP:
-                if order.side == "BACK":
-                    moc_lose_liability -= order.order_type.liability
-                else:
-                    moc_win_liability -= order.order_type.liability
-            else:
-                raise ValueError(
-                    "Unexpected order type: %s" % order.order_type.ORDER_TYPE
-                )
-        matched_exposure = calculate_matched_exposure(mb, ml)
-        unmatched_exposure = calculate_unmatched_exposure(ub, ul)
-
-        worst_possible_profit_on_win = (
-            matched_exposure[0] + unmatched_exposure[0] + moc_win_liability
-        )
-        worst_possible_profit_on_lose = (
-            matched_exposure[1] + unmatched_exposure[1] + moc_lose_liability
-        )
-
-        return {
-            "matched_profit_if_win": matched_exposure[0],
-            "matched_profit_if_lose": matched_exposure[1],
-            "worst_potential_unmatched_profit_if_win": unmatched_exposure[0],
-            "worst_potential_unmatched_profit_if_lose": unmatched_exposure[1],
-            "worst_possible_profit_on_win": worst_possible_profit_on_win,
-            "worst_possible_profit_on_lose": worst_possible_profit_on_lose,
-        }
+        pass
 
     """ getters / setters """
 
@@ -306,14 +203,14 @@ class Blotter:
         self._live_orders.remove(order)
 
     def has_order(self, customer_order_ref: str) -> bool:
-        return customer_order_ref in self._orders
+        pass
 
     def has_trade(self, trade) -> bool:
-        return trade in self._trades
+        pass
 
     @property
     def _bet_id_lookup(self):
-        return {order.bet_id: order for order in self}
+        pass
 
     __contains__ = has_order
 

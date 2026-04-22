@@ -25,31 +25,13 @@ class BetdaqClient(BaseClient):
         pass  # NR
 
     def update_account_details(self) -> None:
-        try:
-            self.account_funds = self.betting_client.account.get_account_balances()
-            logger.info(
-                "account_funds updated",
-                extra={
-                    "client": repr(self.betting_client),
-                    "account_funds": self.account_funds,
-                },
-            )
-        except (BetdaqError, Exception) as e:
-            logger.error(
-                "BetdaqClient `account.get_account_details` error",
-                exc_info=True,
-                extra={
-                    "client": self.betting_client,
-                    "trading_function": "account.get_account_balances",
-                    "response": e,
-                },
-            )
+        pass
 
     def min_bet_size(self) -> Optional[float]:
-        return 1
+        pass
 
     def min_bet_payout(self) -> Optional[float]:
-        return None  # todo?
+        pass
 
     def min_bsp_liability(self) -> Optional[float]:
-        return None  # XSP todo?
+        pass

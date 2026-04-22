@@ -407,138 +407,31 @@ class SimulatedOrder:
 
     def _process_sp(self, publish_time: int, runner: RunnerBook) -> None:
         # calculate matched on BSP reconciliation
-        actual_sp = get_sp(runner)
-        if actual_sp:
-            self._bsp_reconciled = True
-            _order_type = self.order.order_type
-            if _order_type.ORDER_TYPE == OrderTypes.LIMIT:
-                if self.side == "BACK":
-                    size = self.size_remaining
-                else:
-                    remaining_risk = (_order_type.price - 1.0) * self.size_remaining
-                    client = self.order.client
-                    if remaining_risk >= client.min_bsp_liability:
-                        size = round(remaining_risk / (actual_sp - 1.0), 2)
-                        # Cancel remaining size
-                        self.size_cancelled += round(self.size_remaining - size, 2)
-                    else:  # lapse
-                        self.size_lapsed += self.size_remaining
-                        self.order.execution_complete()
-                        return
-            elif _order_type.ORDER_TYPE == OrderTypes.LIMIT_ON_CLOSE:
-                if self.side == "BACK":
-                    if actual_sp < _order_type.price:
-                        self.order.execution_complete()
-                        return
-                    size = _order_type.liability
-                else:
-                    if actual_sp > _order_type.price:
-                        self.order.execution_complete()
-                        return
-                    size = round(
-                        _order_type.liability / (actual_sp - 1), 2
-                    )  # todo round 2dp down
-            elif _order_type.ORDER_TYPE == OrderTypes.MARKET_ON_CLOSE:
-                if self.side == "BACK":
-                    size = _order_type.liability
-                else:
-                    size = round(_order_type.liability / (actual_sp - 1), 2)
-            else:
-                raise NotImplementedError()
-            self._update_matched([publish_time, actual_sp, size])
-            self.order.execution_complete()
-        else:
-            logger.warning(
-                "SP not available for order %s on runner %s",
-                self.order.id,
-                runner.selection_id,
-            )
+        pass
 
     def _process_traded(self, publish_time: int, traded: dict) -> None:
         # calculate matched on MarketBook update
-        price = self.order.order_type.price
-        side = self.side
-        for traded_price, traded_size in traded.items():
-            if logger.isEnabledFor(logging.DEBUG):
-                logger.debug(
-                    "Simulated order %s traded: %s - %s",
-                    self.order.id,
-                    traded_price,
-                    traded_size,
-                )
-            if side == "BACK" and traded_price >= price:
-                matched = self._calculate_process_traded(publish_time, traded_size)
-                if matched:
-                    traded[traded_price] = max(traded_size - matched, 0.0)
-            elif side == "LAY" and traded_price <= price:
-                matched = self._calculate_process_traded(publish_time, traded_size)
-                if matched:
-                    traded[traded_price] = max(traded_size - matched, 0.0)
+        pass
 
     def _calculate_process_traded(self, publish_time: int, traded_size: float) -> float:
-        _traded_size = traded_size / 2
-        if self._piq - _traded_size < 0:
-            size = _traded_size - self._piq
-            size = round(min(self.size_remaining, size), 2)
-            if size:
-                self._update_matched(
-                    [
-                        publish_time,
-                        self.order.order_type.price,
-                        size,
-                    ]
-                )
-            _matched = (self._piq + size) * 2
-            self._piq = 0
-            return _matched
-        else:
-            self._piq -= _traded_size
-            logger.debug("Simulated order %s PIQ: %s", self.order.id, self._piq)
-            return traded_size
+        pass
 
     def _process_available(self, publish_time: int, runner: RunnerBook) -> None:
         # todo prevent double counting
-        price = self.order.order_type.price
-        side = self.side
-        if side == "BACK":
-            for update in runner.ex.available_to_back:
-                if update["price"] >= price:
-                    self._calculate_process_available(
-                        publish_time, price, update["size"]
-                    )
-        elif side == "LAY":
-            for update in runner.ex.available_to_lay:
-                if update["price"] <= price:
-                    self._calculate_process_available(
-                        publish_time, price, update["size"]
-                    )
+        pass
 
     def _calculate_process_available(
         self, publish_time: int, price: float, size: float
     ) -> None:
-        size = round(min(self.size_remaining, size), 2)
-        if size:
-            self._update_matched(
-                [
-                    publish_time,
-                    price,
-                    size,
-                ]
-            )
-        self._piq = 0
+        pass
 
     @property
     def take_sp(self) -> bool:
-        if self.order.order_type.ORDER_TYPE == OrderTypes.LIMIT:
-            if self.order.order_type.persistence_type == "MARKET_ON_CLOSE":
-                return True
-            return False
-        else:
-            return True
+        pass
 
     @property
     def side(self) -> str:
-        return self.order.side
+        pass
 
     def _update_matched(self, data: List) -> None:
         logger.debug("Simulated order %s matched: %s", self.order.id, data)
@@ -547,105 +440,15 @@ class SimulatedOrder:
 
     @property
     def size_remaining(self) -> float:
-        if self.order.order_type.ORDER_TYPE == OrderTypes.LIMIT:
-            size = self.order.order_type.size or self.order.order_type.bet_target_size
-            return round(
-                size
-                - self.size_matched
-                - self.size_cancelled
-                - self.size_lapsed
-                - self.size_voided,
-                2,
-            )
-        else:
-            return 0.0
+        pass
 
     @property
     def profit(self) -> float:
-        number_of_dead_heat_winners = self.order.number_of_dead_heat_winners or 1
-        if self.order.market_type == "EACH_WAY":
-            divisor = self.order.each_way_divisor
-            win = self.size_matched * (self.average_price_matched - 1)
-            place = self.size_matched * (
-                (self.average_price_matched - 1) * (1 / divisor)
-            )
-            if number_of_dead_heat_winners > 1:  # todo dead heat
-                logger.error("Each Way Dead Heat Detected but not handled")
-            if self.order.runner_status == "WINNER":
-                profit = round(win + place, 2)
-                if self.side == "BACK":
-                    return profit
-                else:
-                    return -profit
-            elif self.order.runner_status == "PLACED":
-                if self.side == "BACK":
-                    profit = place - self.size_matched
-                    return round(profit, 2)
-                else:
-                    profit = self.size_matched - place
-                    return round(profit, 2)
-            elif self.order.runner_status == "LOSER":
-                matched = round(self.size_matched * 2, 2)
-                if self.side == "BACK":
-                    return -matched
-                else:
-                    return matched
-            else:
-                return 0.0
-        else:
-            if (
-                self.order.order_type.ORDER_TYPE == OrderTypes.LIMIT
-                and self.order.order_type.price_ladder_definition == "LINE_RANGE"
-            ):
-                line_range_result = self.order.line_range_result
-                if line_range_result is None:
-                    return 0.0
-                price = self.order.average_price_matched
-                if (self.side == "BACK" and price > line_range_result) or (
-                    self.side == "LAY" and price < line_range_result
-                ):
-                    profit = self.size_matched * (2.0 - 1)
-                    return round(profit, 2)
-                else:
-                    return -self.size_matched
-            else:
-                if self.order.runner_status == "WINNER":
-                    profit = (self.size_matched / number_of_dead_heat_winners) * (
-                        self.average_price_matched - 1
-                    )
-                    if number_of_dead_heat_winners == 2:
-                        profit = profit - (
-                            self.size_matched / number_of_dead_heat_winners
-                        )
-                    elif number_of_dead_heat_winners > 2:
-                        profit = profit - (
-                            self.size_matched
-                            * (number_of_dead_heat_winners - 1)
-                            / number_of_dead_heat_winners
-                        )
-                    if self.side == "LAY":
-                        profit = -profit
-                    return round(profit, 2)
-                elif self.order.runner_status == "LOSER":
-                    if self.side == "BACK":
-                        return -self.size_matched
-                    else:
-                        return self.size_matched
-                else:
-                    return 0.0
+        pass
 
     @property
     def status(self) -> str:
-        if self.take_sp:
-            if self._bsp_reconciled:
-                return "EXECUTION_COMPLETE"
-            else:
-                return "EXECUTABLE"
-        else:
-            if self.size_remaining:
-                return "EXECUTABLE"
-            else:
-                return "EXECUTION_COMPLETE"
+        pass
 
     @property
     def info(self) -> dict:

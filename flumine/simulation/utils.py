@@ -7,7 +7,7 @@ from .. import config
 class NewDateTime(datetime.datetime):
     @classmethod
     def utcnow(cls):
-        return config.current_time
+        pass
 
     @classmethod
     def now(cls, tz=None):
@@ -26,11 +26,7 @@ class SimulatedDateTime:
 
     @contextmanager
     def real_time(self):
-        datetime.datetime = self._real_datetime
-        try:
-            yield datetime.datetime
-        finally:
-            datetime.datetime = NewDateTime
+        pass
 
     def __enter__(self):
         config.current_time = datetime.datetime.now(datetime.timezone.utc)
